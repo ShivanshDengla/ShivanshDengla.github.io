@@ -57,9 +57,25 @@ function copyRootStaticToDist() {
   };
 }
 
+/** Serve /automation locally the same way Vercel rewrites it. */
+function automationRoute() {
+  const rewrite = (req, _res, next) => {
+    const [path, query] = (req.url || '').split('?');
+    if (path === '/automation' || path === '/automation/') {
+      req.url = '/automation.html' + (query ? `?${query}` : '');
+    }
+    next();
+  };
+  return {
+    name: 'automation-route',
+    configureServer(server) { server.middlewares.use(rewrite); },
+    configurePreviewServer(server) { server.middlewares.use(rewrite); },
+  };
+}
+
 export default defineConfig({
   root: '.',
-  plugins: [copyRootStaticToDist()],
+  plugins: [copyRootStaticToDist(), automationRoute()],
   build: {
     outDir: 'dist',
     rollupOptions: {
